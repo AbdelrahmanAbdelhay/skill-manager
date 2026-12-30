@@ -79,13 +79,15 @@ After approval, write only the approved items to a plan file in a temporary fold
 ```json
 {
   "skills": [
-    {"path": "<folder from scan>", "reason": "..."},
+    {"path": "<folder from scan>", "reason": "pytest cases for the safety gate in controllers.py"},
     {"path": "<folder from fetch>", "source": "github:owner/repo@commit", "reason": "..."}
   ],
   "disable_plugins": ["ecc@ecc"],
   "hide": ["remotion-maps"]
 }
 ```
+
+Write each `reason` as the work the skill is for in this project. **(Claude Code)** Claude is reminded of these reasons at the start of every session and uses them to decide which skills to load.
 
 `disable_plugins` and `hide` are **(Claude Code)** only.
 

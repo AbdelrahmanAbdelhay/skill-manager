@@ -358,7 +358,7 @@ def cmd_apply(a):
         set_key(cfg, "skillOverrides", name, "user-invocable-only", man["settings"])
     if claude:
         hooks = cfg.setdefault("hooks", {})
-        for event, matcher in (("PostToolUse", "Skill"), ("UserPromptExpansion", None), ("Stop", None)):
+        for event, matcher in (("SessionStart", None), ("PostToolUse", "Skill"), ("UserPromptExpansion", None), ("Stop", None)):
             hooks[event] = [g for g in hooks.get(event, []) if not is_ours(g)]
             hooks[event].append({**({"matcher": matcher} if matcher else {}), "hooks": [hook_entry()]})
         if man["written"] is None:
@@ -486,10 +486,19 @@ def read_log(log):
     return rows
 
 
+REMINDER = """The user chose these skills for this project with skill-manager. Before you answer or act on a request, \
+including questions and advice, load every one that fits it with the Skill tool. Load none when none fits.
+"""
+
+
 def run_hook(event, project):
     folder = project / ".claude" / "skill-manager"
     if not folder.is_dir():
         return None
+    if event.get("hook_event_name") == "SessionStart":  # without this, Claude rarely thinks of the chosen skills
+        chosen = load(folder / "manifest.json").get("skills", {})
+        lines = "\n".join(f"- {name}: {s['reason']}" for name, s in chosen.items())
+        return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": REMINDER + lines}} if lines else None
     log = folder / "usage.jsonl"
     kind, who = event.get("hook_event_name"), {k: event.get(k) for k in ("session_id", "prompt_id")}
     skill = None

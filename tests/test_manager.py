@@ -80,6 +80,8 @@ hook("UserPromptExpansion", expansion_type="slash_command", command_name="other"
 hook("PostToolUse", "p2", tool_name="Skill", tool_input={"skill": "alpha"})
 assert json.loads(hook("Stop"))["systemMessage"] == "Skills used: alpha, other"
 assert hook("Stop", "p3") == ""
+note = json.loads(hook("SessionStart"))["hookSpecificOutput"]["additionalContext"]
+assert "- alpha: r1" in note and "- mine: r2" in note
 out = run("report", proj)
 assert "alpha | 2 |" in out and "never used: mine" in out, out
 

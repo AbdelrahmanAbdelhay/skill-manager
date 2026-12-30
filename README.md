@@ -18,6 +18,7 @@ Ask your agent:
 
 In Claude Code you also get:
 
+- a short reminder of your chosen skills at the start of each session, so Claude really uses them. In a small test on one project, matching skills loaded for 0 of 2 requests without it and 3 of 3 with it
 - a `Skills used: ...` notice after each reply that used a skill, and a usage report for the project
 - large plugins switched off, or personal skills hidden, for one project only
 
@@ -67,7 +68,7 @@ Usage tracking needs hooks that report which skill was loaded. In agents where t
 | Where | What |
 |---|---|
 | `.claude/skills/` or `.agents/skills/` in the project | Copies of the skills you approved |
-| `.claude/settings.local.json` in the project | Claude Code only: usage hooks, plugins you switched off, skills you hid |
+| `.claude/settings.local.json` in the project | Claude Code only: hooks for the reminder and usage tracking, plugins you switched off, skills you hid |
 | `skill-manager/` next to the project's `skills/` folder | What was added and why, and the usage log. Ignored by Git |
 | `~/.skill-manager/` | Your extra sources and the list of projects it set up |
 
