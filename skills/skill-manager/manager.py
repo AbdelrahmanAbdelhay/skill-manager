@@ -569,7 +569,10 @@ def main():
     c.add_argument("--all", action="store_true")
     c.add_argument("--force", action="store_true")
     sub.add_parser("hook")
-    a = p.parse_args()
+    argv = sys.argv[1:]
+    if argv[:1] == ["--agent"]:  # agents often put it before the command
+        argv = argv[2:3] + argv[:2] + argv[3:]
+    a = p.parse_args(argv)
     AGENT = getattr(a, "agent", AGENT)
     globals()[f"cmd_{a.cmd}"](a)
 

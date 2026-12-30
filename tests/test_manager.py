@@ -170,6 +170,7 @@ for name, copied in (("common", False), ("anti", True), ("mine", True), ("big:al
     assert ("would be copied" in line) == copied, line
 other = T / "other"
 other.mkdir()
+assert run("--agent", "shared", "scan", "python") == run("scan", "--agent", "shared", "python")
 for bad in ({"hide": ["common"]}, {"disable_plugins": ["big@m"]}):
     run("apply", "--agent", "shared", other, plan(**bad), ok=False)
 picks = [{"path": str(p), "reason": "r"} for p in (common, anti, mine, alpha)]

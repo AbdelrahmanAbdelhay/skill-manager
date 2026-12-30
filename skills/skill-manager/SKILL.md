@@ -11,7 +11,7 @@ Give this project a short list of skills that earn their place. The agent then p
 
 `manager.py` in this folder does the mechanical work. Run it as `python3 "<this folder>/manager.py" <command>`, or with `python` or `py` where `python3` is missing. `--help` prints its usage.
 
-**Say which agent you are.** Add `--agent` to every command:
+**Say which agent you are.** Add `--agent` to every command, for example `scan --agent shared ...`:
 
 | You are | Use |
 |---|---|
