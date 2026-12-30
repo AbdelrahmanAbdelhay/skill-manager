@@ -20,11 +20,14 @@ if sys.version_info < (3, 9):
 
 HOME = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
 STATE = Path(os.environ.get("SKILL_MANAGER_HOME") or Path.home() / ".skill-manager")  # outlives skill updates
-# agent: (folder inside a project, the agent's own skills for all projects)
+USER = Path.home()
+# agent: (folder inside a project, folders with skills the agent can use in every project)
 AGENTS = {
-    "claude-code": (".claude", HOME / "skills"),
-    "antigravity": (".agents", Path.home() / ".gemini" / "config" / "skills"),
-    "shared": (".agents", Path.home() / ".agents" / "skills"),  # Codex, Cursor, Gemini CLI, OpenCode, Copilot...
+    "claude-code": (".claude", [HOME / "skills"]),
+    # ponytail: counts skills of switched-off Antigravity plugins as available; read config.json if that matters
+    "antigravity": (".agents", [USER / ".gemini/config/skills", USER / ".agents/skills",
+                                *sorted(USER.glob(".gemini/config/plugins/*/skills"))]),
+    "shared": (".agents", [USER / ".agents/skills"]),  # Codex, Cursor, Gemini CLI, OpenCode, Copilot...
 }
 AGENT = "claude-code" if os.environ.get("CLAUDECODE") else "shared"  # Claude Code sets this in its shells
 SKIP = {".git", "node_modules", "__pycache__"}
@@ -117,7 +120,7 @@ def local_skills(project=None):
         project = None
     found, seen = [], set()
     for agent in [AGENT] + [a for a in AGENTS if a != AGENT]:  # own skills first; they win over same-named ones
-        for d in children(AGENTS[agent][1]):
+        for d in [d for folder in AGENTS[agent][1] for d in children(folder)]:
             if d.name not in seen and d.name != "skill-manager":
                 seen.add(d.name)
                 found.append(describe(d, d.name, "personal" if agent == AGENT else f"personal ({agent})", agent == AGENT))

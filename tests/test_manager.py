@@ -168,6 +168,10 @@ out = run("scan", "--agent", "shared", "python", "testing")
 for name, copied in (("common", False), ("anti", True), ("mine", True), ("big:alpha", True)):
     line = next(x for x in out.splitlines() if x.startswith(name + " |"))
     assert ("would be copied" in line) == copied, line
+plug = skill(HOME / ".gemini/config/plugins/p/skills/plugged", "antigravity plugin python skill")
+out = run("scan", "--agent", "antigravity", "python")
+for name in ("anti", "common", "plugged"):
+    assert "would be copied" not in next(x for x in out.splitlines() if x.startswith(name + " |"))
 other = T / "other"
 other.mkdir()
 assert run("--agent", "shared", "scan", "python") == run("scan", "--agent", "shared", "python")
